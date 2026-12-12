@@ -13,7 +13,10 @@ from models import Base, Club, Libro, Prestamo, Resena, Usuario
 
 
 app = Flask(__name__)
-app.secret_key = "clave-secreta-club-lectura"
+app.secret_key = os.environ.get("SECRET_KEY")
+
+if not app.secret_key:
+    raise RuntimeError("SECRET_KEY no está definida.")
 
 # Crear tablas si no existen
 Base.metadata.create_all(bind=engine)
