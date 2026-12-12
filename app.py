@@ -306,7 +306,7 @@ def register():
 # =========================
 @app.route("/login", methods=["GET", "POST"])
 def login():
-    session.pop("_flashes", None)  # Limpia mensajes anteriores
+    
     db = SessionLocal()
 
     if request.method == "POST":
