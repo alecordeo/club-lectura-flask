@@ -1,21 +1,37 @@
+
 import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
+from dotenv import load_dotenv
+
+load_dotenv()
 
 DATABASE_URL = os.environ.get("DATABASE_URL")
 
-if not DATABASE_URL:
-    raise RuntimeError("DATABASE_URL no está definida. Render no inyectó la variable.")
+if DATABASE_URL and DATABASE_URL.startswith("postgresql://"):
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgresql://",
+        "postgresql+psycopg2://",
+        1
+    )
 
-# Render usa postgres://, SQLAlchemy requiere postgresql://
+if not DATABASE_URL:
+    raise RuntimeError("DATABASE_URL no está definida.")
+
 if DATABASE_URL.startswith("postgres://"):
-    DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+    DATABASE_URL = DATABASE_URL.replace(
+        "postgres://",
+        "postgresql://",
+        1
+    )
+
+is_local = "localhost" in DATABASE_URL or "127.0.0.1" in DATABASE_URL
 
 engine = create_engine(
     DATABASE_URL,
     echo=False,
     pool_pre_ping=True,
-    connect_args={"sslmode": "require"}
+    connect_args={} if is_local else {"sslmode": "require"}
 )
 
 SessionLocal = sessionmaker(bind=engine)

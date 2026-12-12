@@ -1,0 +1,17 @@
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: in_corde_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: in_corde
+      POSTGRES_PASSWORD: in_corde_local_2026
+      POSTGRES_DB: club_lectura_local
+    ports:
+      - "5435:5432"
+    volumes:
+      - in_corde_data:/var/lib/postgresql/data
+
+volumes:
+  in_corde_data:
